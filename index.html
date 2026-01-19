@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate AI Essay Writer (Unique Version)</title>
+    <!-- Marked.js for Markdown conversion -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        /* --- 1. UI & FONTS (White, Clean, Sober) --- */
+        :root {
+            --primary: #2563eb; /* Royal Blue */
+            --hover: #1d4ed8;
+            --bg: #f8f9fa; /* Very Light Grey/White */
+            --card: #ffffff;
+            --text-main: #212529;
+            --text-light: #6c757d;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 40px 20px;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--card);
+            padding: 50px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08); /* Soft Shadow */
+            border: 1px solid #eaeaea;
+            transition: transform 0.3s ease;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a1a1a;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 14px;
+            margin-bottom: 40px;
+        }
+
+        /* --- INPUTS & DROPDOWNS --- */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr; /* Topic bada, options chote */
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .controls-grid { grid-template-columns: 1fr; }
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #495057;
+            margin-left: 2px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 15px;
+            background: #fff;
+            color: #333;
+            transition: all 0.3s ease; /* Smooth Transition */
+            box-sizing: border-box;
+        }
+
+        /* Hover & Focus Effects */
+        input:hover, select:hover {
+            border-color: #ced4da;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        /* --- BUTTONS --- */
+        button {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-generate {
+            background-color: var(--primary);
+            color: white;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+        }
+        .btn-generate:hover {
+            background-color: var(--hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 12px rgba(37, 99, 235, 0.3);
+        }
+        .btn-generate:disabled {
+            background-color: #a5b4fc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* --- OUTPUT AREA (Updates: 1.5 Spacing & Justify) --- */
+        #output-area {
+            margin-top: 40px;
+            display: none;
+            border-top: 2px solid #f1f5f9;
+            padding-top: 30px;
+        }
+
+        .paper-content {
+            font-family: 'Segoe UI', 'Arial', sans-serif; 
+            line-height: 1.5; /* Fixed Line Spacing 1.5 */
+            color: #2d3748;
+            font-size: 17px;
+        }
+
+        /* Paragraphs and Lists Justified */
+        .paper-content p, .paper-content li {
+            margin-bottom: 15px;
+            text-align: justify; /* Justify Alignment */
+        }
+
+        /* Bold and Headings Styling within Essay */
+        .paper-content h1, .paper-content h2, .paper-content h3 {
+            color: #111;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-weight: 700;
+            text-align: left; /* Headings usually look better left-aligned */
+        }
+        .paper-content strong, .paper-content b {
+            font-weight: 700;
+            color: #000;
+        }
+        .paper-content ul { padding-left: 20px; }
+
+        /* --- ACTION BUTTONS (Copy/Download) --- */
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+            display: none; /* Hidden by default */
+        }
+
+        .btn-copy {
+            background-color: #f1f5f9;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+        }
+        .btn-copy:hover {
+            background-color: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .btn-download {
+            background-color: #10b981; /* Green */
+            color: white;
+        }
+        .btn-download:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Loader */
+        .progress-bar {
+            height: 4px;
+            width: 100%;
+            background: #f3f4f6;
+            margin-top: 20px;
+            border-radius: 2px;
+            overflow: hidden;
+            display: none;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        .status-text {
+            text-align: center;
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 8px;
+            height: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 Pro Essay Writer</h1>
+    <p class="subtitle">Unique Essays • Formatted for MS Word • (0300-568-2345)</p>
+
+    <div class="controls-grid">
+        <!-- 1. Topic Input -->
+        <div>
+            <label>Topic</label>
+            <input type="text" id="topic" placeholder="e.g. Impact of Technology on Youth">
+        </div>
+
+        <!-- 2. Complexity Dropdown (Default: Easy) -->
+        <div>
+            <label>Complexity (Difficulty)</label>
+            <select id="complexity">
+                <option value="Easy" selected>Easy (Simple English)</option>
+                <option value="Medium">Medium (Standard)</option>
+                <option value="Hard">Hard (Thesis/Academic)</option>
+            </select>
+        </div>
+
+        <!-- Length Dropdown (Default: Short) -->
+        <div>
+            <label>Length</label>
+            <select id="length">
+                <option value="Short" selected>Short</option>
+                <option value="Medium">Medium</option>
+                <option value="Long">Long</option>
+            </select>
+        </div>
+    </div>
+
+    <button onclick="generateEssay()" id="genBtn" class="btn-generate">Generate Unique Essay ✨</button>
+
+    <!-- Progress -->
+    <div class="progress-bar" id="pBar"><div class="progress-fill" id="pFill"></div></div>
+    <div class="status-text" id="statusText"></div>
+
+    <!-- Output Area -->
+    <div id="output-area">
+        <div id="content" class="paper-content"></div>
+        
+        <!-- Action Buttons -->
+        <div class="actions" id="actionBtns">
+            <button class="btn-copy" onclick="copyRichText()">📋 Copy Formatted Text</button>
+            <button class="btn-download" onclick="downloadWordDoc()">💾 Download MS Word</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Config: Using Mistral for speed
+    const MODEL = 'mistral'; 
+
+    async function generateEssay() {
+        const topic = document.getElementById('topic').value;
+        const complexity = document.getElementById('complexity').value;
+        const length = document.getElementById('length').value;
+        
+        const btn = document.getElementById('genBtn');
+        const contentDiv = document.getElementById('content');
+        const outputArea = document.getElementById('output-area');
+        const actionBtns = document.getElementById('actionBtns');
+        const pBar = document.getElementById('pBar');
+        const pFill = document.getElementById('pFill');
+        const status = document.getElementById('statusText');
+
+        if (!topic) { alert("Please enter a topic"); return; }
+
+        // UI Reset
+        btn.disabled = true;
+        outputArea.style.display = 'block';
+        contentDiv.innerHTML = '';
+        actionBtns.style.display = 'none'; // Hide buttons until finished
+        pBar.style.display = 'block';
+        pFill.style.width = '5%';
+        status.innerText = "Initializing Unique AI Session...";
+
+        // --- UNIQUE VARIATION LOGIC (NEW CHANGE) ---
+        // This forces the AI to take a different path every single time
+        const perspectives = [
+            "Focus deeply on the sociological impact.",
+            "Take a critical and analytical approach.",
+            "Use a storytelling narrative style.",
+            "Focus on future implications and predictions.",
+            "Compare the pros and cons in detail.",
+            "Focus on the historical evolution of the topic.",
+            "Use an optimistic and inspiring tone."
+        ];
+        // Select a random perspective
+        const randomPerspective = perspectives[Math.floor(Math.random() * perspectives.length)];
+        
+        // Add a random ID to force prompt uniqueness
+        const uniqueID = Math.floor(Math.random() * 1000000); 
+
+        // --- COMPLEXITY LOGIC ---
+        let toneInstruction = "";
+        if (complexity === "Easy") {
+            toneInstruction = "Use very simple vocabulary, short sentences, and explain concepts like you are teaching a high school student. Avoid complex words.";
+        } else if (complexity === "Medium") {
+            toneInstruction = "Use a standard professional tone, balanced vocabulary, and clear structure.";
+        } else {
+            toneInstruction = "Use advanced academic vocabulary, sophisticated sentence structures, and a formal thesis-style tone.";
+        }
+
+        try {
+            // STEP 1: Introduction (Passed Unique Perspective)
+            pFill.style.width = '20%';
+            status.innerText = "Writing Unique Introduction...";
+            let intro = await fetchAI(topic, `Write a unique introduction for an essay on "${topic}". Perspective to take: ${randomPerspective}. ${toneInstruction}. Do not repeat previous essays. ID: ${uniqueID}`);
+            appendSection("Introduction", intro);
+
+            // STEP 2: Body (Passed Unique Perspective)
+            pFill.style.width = '60%';
+            status.innerText = "Writing Main Content...";
+            let body = await fetchAI(topic, `Write the main body paragraphs for "${topic}". Length: ${length}. Perspective to take: ${randomPerspective}. ${toneInstruction}. Use proper **Bold Headings** and bullet points where necessary. Ensure content is fresh. ID: ${uniqueID}`);
+            appendSection("Main Analysis", body);
+
+            // STEP 3: Conclusion (Passed Unique Perspective)
+            pFill.style.width = '90%';
+            status.innerText = "Writing Conclusion...";
+            let conc = await fetchAI(topic, `Write a strong conclusion for "${topic}". Summarize based on this perspective: ${randomPerspective}. ${toneInstruction}. ID: ${uniqueID}`);
+            appendSection("Conclusion", conc);
+
+            // Finish
+            pFill.style.width = '100%';
+            status.innerText = "Completed!";
+            actionBtns.style.display = 'grid'; // Show Buttons
+            btn.disabled = false;
+            btn.innerText = "Write Another Unique Essay";
+
+        } catch (error) {
+            status.innerText = "Error: " + error.message;
+            status.style.color = "red";
+            btn.disabled = false;
+        }
+    }
+
+    async function fetchAI(topic, prompt) {
+        // Random seed added to URL to ensure fresh generation
+        const seed = Math.floor(Math.random() * 9999999);
+        const url = `https://text.pollinations.ai/${encodeURIComponent(prompt)}?model=${MODEL}&seed=${seed}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Server Busy");
+        return await res.text();
+    }
+
+    function appendSection(title, markdown) {
+        const div = document.createElement('div');
+        // Marked.js converts Markdown (**Bold**) to HTML (<b>Bold</b>)
+        div.innerHTML = `<h3>${title}</h3><div>${marked.parse(markdown)}</div>`;
+        document.getElementById('content').appendChild(div);
+    }
+
+    // --- FEATURE: RICH TEXT COPY ---
+    async function copyRichText() {
+        const content = document.getElementById('content');
+        
+        try {
+            const type = "text/html";
+            const blob = new Blob([content.innerHTML], { type });
+            const data = [new ClipboardItem({ [type]: blob })];
+            
+            await navigator.clipboard.write(data);
+            
+            const btn = document.querySelector('.btn-copy');
+            const originalText = btn.innerText;
+            btn.innerText = "✅ Copied with Formatting!";
+            setTimeout(() => btn.innerText = originalText, 2000);
+            
+        } catch (err) {
+            alert("Browser doesn't support rich copy. Trying plain text...");
+            navigator.clipboard.writeText(content.innerText);
+        }
+    }
+
+    // --- FEATURE: MS WORD DOWNLOAD ---
+    function downloadWordDoc() {
+        const topic = document.getElementById('topic').value;
+        const content = document.getElementById('content').innerHTML;
+
+        const preHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>Export HTML to Word</title>
+        <style>body{font-family: 'Segoe UI', Arial; font-size:12pt; text-align:justify; line-height:1.5;}</style>
+        </head><body>`;
+        const postHtml = "</body></html>";
+
+        const html = preHtml + content + postHtml;
+
+        const blob = new Blob(['\ufeff', html], {
+            type: 'application/msword'
+        });
+        
+        const url = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(html);
+        
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = topic.replace(/\s+/g, '_') + '_Essay.doc'; 
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
